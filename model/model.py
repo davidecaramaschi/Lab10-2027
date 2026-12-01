@@ -13,6 +13,45 @@ class Model:
         importo medio per bonifico >= threshold (euro)
         """
         # TODO
+        self.G.clear()
+        filiali = DAO.get_all_filiali()
+        self._nodes = filiali
+
+        self.G.add_nodes_from(filiali)
+
+        bonifici = DAO.get_collegamenti()
+
+        coppia_bonifici_filiali = {}
+        for bonifico in bonifici:
+            costo = bonifico.importo
+            id_origine = bonifico.id_filiale_origine
+            id_destinazione = bonifico.id_filiale_destinazione
+
+            coppia = (min(id_origine, id_destinazione),max(id_origine,id_destinazione))
+
+            if coppia not in coppia_bonifici_filiali:
+                coppia_bonifici_filiali[coppia] = []
+            coppia_bonifici_filiali[coppia].append(costo)
+
+        valori_accettati = []
+        for coppia, importi in coppia_bonifici_filiali.items():
+            media = sum(importi) / len(importi)
+
+            if media >= threshold:
+                valori_accettati.append((coppia,media))
+
+        id_map = {}
+        for filiale in filiali:
+            id_map[filiale.id] = filiale
+
+        for coppia, media in valori_accettati:
+            id1 = coppia[0]
+            id2 = coppia[1]
+
+            filiale1 = id_map[id1]
+            filiale2 = id_map[id2]
+            self.G.add_edge(filiale1, filiale2, weight=media)
+
 
     def get_num_edges(self):
         """
@@ -20,6 +59,7 @@ class Model:
         :return: numero di edges del grafo
         """
         # TODO
+        return self.G.number_of_edges()
 
     def get_num_nodes(self):
         """
@@ -27,6 +67,7 @@ class Model:
         :return: numero di nodi del grafo
         """
         # TODO
+        return self.G.number_of_nodes()
 
     def get_all_edges(self):
         """
@@ -34,3 +75,4 @@ class Model:
         :return: gli edges del grafo con gli attributi (il weight)
         """
         # TODO
+        return self.G.edges(data = True)
